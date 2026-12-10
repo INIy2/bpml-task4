@@ -1,0 +1,11 @@
+groups:
+  - name: adult-model
+    rules:
+      - alert: AdultModelF1Low
+        expr: adult_model_f1 < 0.55
+        for: 6s
+        labels:
+          severity: warning
+        annotations:
+          summary: "F1 fell below 0.55"
+          description: "Current F1 is {{ printf \"%.3f\" $value }}."

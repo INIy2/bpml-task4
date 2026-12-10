@@ -1,0 +1,12 @@
+route:
+  receiver: local-journal
+  group_by: ["alertname"]
+  group_wait: 0s
+  group_interval: 4s
+  repeat_interval: 1h
+
+receivers:
+  - name: local-journal
+    webhook_configs:
+      - url: http://monitoring:8000/alert-webhook
+        send_resolved: true

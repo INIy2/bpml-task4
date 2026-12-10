@@ -1,0 +1,39 @@
+name: adult-ml-monitoring
+
+services:
+  prepare:
+    build: .
+    image: adult-ml-monitoring:local
+    command: ["uv", "run", "--no-sync", "python", "-m", "monitoring.prepare"]
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+
+  monitoring:
+    image: adult-ml-monitoring:local
+    pull_policy: never
+    command: ["uv", "run", "--no-sync", "uvicorn", "monitoring.service:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8084:8000"
+    volumes:
+      - ./artifacts:/app/artifacts
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:9094:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./config/alerts.yml:/etc/prometheus/alerts.yml:ro
+    depends_on:
+      - monitoring
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    ports:
+      - "127.0.0.1:9095:9093"
+    volumes:
+      - ./config/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
