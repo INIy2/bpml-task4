@@ -8,7 +8,7 @@
 
 ## Видеодемонстрация
 
-[![Видеодемонстрация](reports/figures/demo-preview.png)](https://github.com/INIy2/bpml-task4/releases/download/v1.0.0/demo.mp4)
+[![Видеодемонстрация](reports/figures/demo-preview.png)](https://iniy2.github.io/bpml-task4/)
 
 ## 1. Данные и модель
 
