@@ -1,0 +1,45 @@
+name: Видеодемонстрация
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - reports/video/**
+      - .github/workflows/video.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Получить видео из релиза
+        working-directory: reports/video
+        run: |
+          curl -fsSL --retry 3 -o demo.mp4 https://github.com/INIy2/bpml-task4/releases/download/v1.0.0/demo.mp4
+          echo "239ef36ecff639886e5416abfc71b9ce5220abcd5c2636d713955716ae424ecb  demo.mp4" | sha256sum -c -
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: reports/video
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deployment
